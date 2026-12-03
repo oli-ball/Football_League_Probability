@@ -25,3 +25,17 @@ RATING_UNCERTAINTY = 0.30          # how unsure we are of each team's true stren
 # favoured more strongly. (A rating gap of 0.5 PPG gives roughly 62% with 1.0.)
 PLAYOFF_SKILL = 1.0
 TWO_LEG_BOOST = 1.3   # over two legs luck evens out a bit, so the better team gains an edge
+
+GAMES_IN_SEASON = {
+    "Premier League": 38,
+    "Championship": 46,
+    "League One": 46,
+    "League Two": 46,
+}
+
+LEAGUE_RULES = {
+    "Premier League": {"auto_up": 0, "playoff_start": None, "playoff_teams": 0, "down": 3},
+    "Championship":   {"auto_up": 2, "playoff_start": 3,    "playoff_teams": 6, "down": 3},  # 3rd-8th
+    "League One":     {"auto_up": 2, "playoff_start": 3,    "playoff_teams": 4, "down": 4},  # 3rd-6th
+    "League Two":     {"auto_up": 3, "playoff_start": 4,    "playoff_teams": 4, "down": 2},  # 4th-7th
+}
