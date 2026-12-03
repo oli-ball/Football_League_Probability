@@ -57,3 +57,13 @@ def starting_rating(team):
         return PROMOTED_BASE_PPG[league] + QUALITY_NUDGE * (last_ppg - 1.8)
     if status == "relegated":
         return RELEGATED_BASE_PPG + RELEGATED_NUDGE * (last_ppg - 1.0)
+
+def current_rating(team):
+    """Starting rating blended with this season's form so far."""
+    name, league, last_points, last_games, status, now_points, now_games = team
+    start = starting_rating(team)
+    if now_games == 0:
+        return start
+    form_ppg = now_points / now_games
+    form_weight = now_games / (now_games + LAST_SEASON_WEIGHT_IN_GAMES)
+    return (1 - form_weight) * start + form_weight * form_ppg
