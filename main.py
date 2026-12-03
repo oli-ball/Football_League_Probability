@@ -39,3 +39,9 @@ LEAGUE_RULES = {
     "League One":     {"auto_up": 2, "playoff_start": 3,    "playoff_teams": 4, "down": 4},  # 3rd-6th
     "League Two":     {"auto_up": 3, "playoff_start": 4,    "playoff_teams": 4, "down": 2},  # 4th-7th
 }
+
+STATS = ["title", "top4", "top6", "auto", "playoffs", "playoff_win", "relegated"]
+
+def starting_rating(team):
+    """Rating (points per game) before any of this season's games are played."""
+    name, league, last_points, last_games, status, now_points, now_games = team
