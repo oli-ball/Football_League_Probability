@@ -45,3 +45,15 @@ STATS = ["title", "top4", "top6", "auto", "playoffs", "playoff_win", "relegated"
 def starting_rating(team):
     """Rating (points per game) before any of this season's games are played."""
     name, league, last_points, last_games, status, now_points, now_games = team
+
+    if status == "stayed":
+        return last_points / last_games
+
+    if last_points is None:                      # came up from non-league
+        return PROMOTED_BASE_PPG[league]
+
+    last_ppg = last_points / last_games
+    if status == "promoted":
+        return PROMOTED_BASE_PPG[league] + QUALITY_NUDGE * (last_ppg - 1.8)
+    if status == "relegated":
+        return RELEGATED_BASE_PPG + RELEGATED_NUDGE * (last_ppg - 1.0)
