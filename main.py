@@ -67,3 +67,42 @@ def current_rating(team):
     form_ppg = now_points / now_games
     form_weight = now_games / (now_games + LAST_SEASON_WEIGHT_IN_GAMES)
     return (1 - form_weight) * start + form_weight * form_ppg
+
+def play_tie(team_a, team_b, ratings, two_legs):
+    """One playoff game. The stronger team is favoured, but it's far from certain."""
+    skill = PLAYOFF_SKILL * (TWO_LEG_BOOST if two_legs else 1.0)
+    chance_a = 1 / (1 + math.exp(-skill * (ratings[team_a] - ratings[team_b])))
+    if random.random() < chance_a:
+        return team_a
+    return team_b
+
+def run_playoffs(qualified, ratings):
+    """
+    Play the playoffs. `qualified` lists the playoff teams in league order (best first).
+
+    6 teams (Championship): 5th v 8th and 6th v 7th are one-match eliminators.
+        3rd then plays the LOWEST-ranked survivor and 4th plays the other one
+        (two-legged semi-finals). Then a one-match final.
+    4 teams (League One / Two): 1st v 4th and 2nd v 3rd of the four, two-legged
+        semi-finals, then a one-match final.
+    Returns the winner.
+    """
+    if len(qualified) == 6:
+        third, fourth, fifth, sixth, seventh, eighth = qualified
+        survivor_a = play_tie(fifth, eighth, ratings, two_legs=False)
+        survivor_b = play_tie(sixth, seventh, ratings, two_legs=False)
+
+        # whoever finished lower in the league table is the "lowest-ranked" survivor
+        if qualified.index(survivor_a) > qualified.index(survivor_b):
+            lowest, highest = survivor_a, survivor_b
+        else:
+            lowest, highest = survivor_b, survivor_a
+
+        finalist_1 = play_tie(third, lowest, ratings, two_legs=True)
+        finalist_2 = play_tie(fourth, highest, ratings, two_legs=True)
+    else:
+        first, second, third, fourth = qualified
+        finalist_1 = play_tie(first, fourth, ratings, two_legs=True)
+        finalist_2 = play_tie(second, third, ratings, two_legs=True)
+
+    return play_tie(finalist_1, finalist_2, ratings, two_legs=False)
