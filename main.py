@@ -106,3 +106,51 @@ def run_playoffs(qualified, ratings):
         finalist_2 = play_tie(second, third, ratings, two_legs=True)
 
     return play_tie(finalist_1, finalist_2, ratings, two_legs=False)
+
+def simulate_league(league):
+    """Simulate the rest of the season many times. Returns {team: {stat: probability}}."""
+    teams = [t for t in TEAMS if t[1] == league]
+    rules = LEAGUE_RULES[league]
+    number_of_teams = len(teams)
+    counts = {t[0]: dict.fromkeys(STATS, 0) for t in teams}
+
+    # work out each team's points so far, games left and rating once, up front
+    info = []
+    for t in teams:
+        games_left = GAMES_IN_SEASON[league] - t[6]
+        info.append((t[0], t[5], games_left, current_rating(t)))
+
+    for _ in range(NUMBER_OF_SIMULATIONS):
+        final_points = {}
+        true_ratings = {}
+        for name, points_now, games_left, rating in info:
+            true_ratings[name] = rating + random.gauss(0, RATING_UNCERTAINTY)
+            luck = random.gauss(0, LUCK_PER_GAME * math.sqrt(games_left))
+            final_points[name] = points_now + games_left * true_ratings[name] + luck
+
+        # the final table for this simulation, best team first
+        table = sorted(final_points, key=final_points.get, reverse=True)
+
+        for position, name in enumerate(table, start=1):
+            c = counts[name]
+            if position == 1:
+                c["title"] += 1
+            if position <= 4:
+                c["top4"] += 1
+            if position <= 6:
+                c["top6"] += 1
+            if position <= rules["auto_up"]:
+                c["auto"] += 1
+            if position > number_of_teams - rules["down"]:
+                c["relegated"] += 1
+
+        if rules["playoff_start"] is not None:
+            first = rules["playoff_start"] - 1
+            qualified = table[first: first + rules["playoff_teams"]]
+            for name in qualified:
+                counts[name]["playoffs"] += 1
+            winner = run_playoffs(qualified, true_ratings)
+            counts[winner]["playoff_win"] += 1
+
+    return {name: {stat: n / NUMBER_OF_SIMULATIONS for stat, n in c.items()}
+            for name, c in counts.items()}
