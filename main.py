@@ -154,3 +154,11 @@ def simulate_league(league):
 
     return {name: {stat: n / NUMBER_OF_SIMULATIONS for stat, n in c.items()}
             for name, c in counts.items()}
+
+def find_team(text):
+    """Find a team from what the user typed. Returns a list of matching teams."""
+    text = text.strip().lower()
+    for t in TEAMS:                              # exact match first
+        if t[0].lower() == text:
+            return [t]
+    return [t for t in TEAMS if text in t[0].lower()]   # then "contains"
