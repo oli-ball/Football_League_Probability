@@ -40,6 +40,15 @@ LEAGUE_RULES = {
     "League Two":     {"auto_up": 3, "playoff_start": 4,    "playoff_teams": 4, "down": 2},  # 4th-7th
 }
 
+NICKNAMES = {
+     "man u": "Manchester United",
+     "man city": "Manchester City",
+     "spurs": "Tottenham Hotspur",
+     "wolves": "Wolverhampton Wanderers",
+     "west ham": "West Ham United",
+}
+
+
 STATS = ["title", "top4", "top6", "auto", "playoffs", "playoff_win", "relegated"]
 
 def starting_rating(team):
@@ -158,6 +167,8 @@ def simulate_league(league):
 def find_team(text):
     """Find a team from what the user typed. Returns a list of matching teams."""
     text = text.strip().lower()
+    if text in NICKNAMES:
+        text = NICKNAMES[text].lower()
     for t in TEAMS:                              # exact match first
         if t[0].lower() == text:
             return [t]
