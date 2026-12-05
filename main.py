@@ -188,3 +188,39 @@ def show_summary(team, probs):
         print(f"  Promoted (auto or playoffs):   {(p['auto'] + p['playoff_win']) * 100:5.1f}%")
 
     print(f"  Relegated (bottom {rules['down']}):         {p['relegated'] * 100:5.1f}%")
+
+
+def main():
+    print("English football: league outcome probabilities (2026-27)")
+    print("Type a team name, or 'quit' to exit.\n")
+
+    cache = {}   # so each league is only simulated once
+
+    while True:
+        user_input = input("Team: ")
+        if user_input.strip().lower() == "quit":
+            break
+        if user_input.strip() == "":
+            continue
+
+        matches = find_team(user_input)
+        if len(matches) == 0:
+            print("I don't have that team - check the spelling.\n")
+            continue
+        if len(matches) > 1:
+            print("Did you mean one of these?")
+            for m in matches:
+                print("  -", m[0])
+            print()
+            continue
+
+        team = matches[0]
+        if team[1] not in cache:
+            cache[team[1]] = simulate_league(team[1])
+
+        show_summary(team, cache[team[1]])
+        print()
+
+
+if __name__ == "__main__":
+    main()
