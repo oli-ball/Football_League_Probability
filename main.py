@@ -162,3 +162,29 @@ def find_team(text):
         if t[0].lower() == text:
             return [t]
     return [t for t in TEAMS if text in t[0].lower()]   # then "contains"
+
+def show_summary(team, probs):
+    name, league = team[0], team[1]
+    rules = LEAGUE_RULES[league]
+    p = probs[name]
+
+    print(f"\n{name} ({league})")
+    print(f"  Rating: started at {starting_rating(team):.2f} points/game, "
+          f"now {current_rating(team):.2f} after blending in this season's form")
+    print(f"  Win the league:                {p['title'] * 100:5.1f}%")
+    print(f"  Finish top 4:                  {p['top4'] * 100:5.1f}%")
+    print(f"  Finish top 6:                  {p['top6'] * 100:5.1f}%")
+
+    if rules["auto_up"] > 0:
+        print(f"  Automatic promotion (top {rules['auto_up']}):   {p['auto'] * 100:5.1f}%")
+
+    if rules["playoff_start"] is not None:
+        first = rules["playoff_start"]
+        last = first + rules["playoff_teams"] - 1
+        print(f"  Make the playoffs ({first}-{last}):     {p['playoffs'] * 100:5.1f}%")
+        print(f"  Win the playoffs (overall):    {p['playoff_win'] * 100:5.1f}%")
+        if p["playoffs"] > 0:
+            print(f"  Win playoffs IF they get in:   {p['playoff_win'] / p['playoffs'] * 100:5.1f}%")
+        print(f"  Promoted (auto or playoffs):   {(p['auto'] + p['playoff_win']) * 100:5.1f}%")
+
+    print(f"  Relegated (bottom {rules['down']}):         {p['relegated'] * 100:5.1f}%")
